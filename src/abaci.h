@@ -1,164 +1,67 @@
-#ifndef ABACI_H
-#define ABACI_H
+#pragma once
 
-#define _USE_MATH_DEFINES
-#include <cmath>
+typedef float Scalar;
 
-#ifdef USE_ABACI_NAMESPACE
-namespace abaci
-{
-#define ABACI_NAMESPACE abaci
-#else
-#define ABACI_NAMESPACE
-#endif
+Scalar DegToRad(Scalar deg);  // Convert from degrees to radians
+Scalar RadToDeg(Scalar rad);  // Convert from radians to degrees.
+Scalar Clamp(Scalar value, Scalar min, Scalar max);  // Clamps value between min & max.
+Scalar LimitPi(Scalar theta);  // Limits angle between -PI & PI using modulus arithmetic
+Scalar Mod2Pi(Scalar theta);  // Limits angle between zero & 2 PI using modulus arithmetic
+bool FuzzyEqual(Scalar lhs, Scalar rhs, Scalar epsilon);  // Fuzzy comparison between two Scalar values.
+Scalar Lerp(Scalar a, Scalar b, Scalar t);  // linear interpolation between a and b.
+Scalar RandomScalar(Scalar min, Scalar max);  // returns a random scalar between min and max, closed interval
 
-
-// Convert from degrees to radians
-template <typename Scalar>
-Scalar DegToRad(Scalar deg);
-
-// Convert from radians to degrees.
-template <typename Scalar>
-Scalar RadToDeg(Scalar rad);
-
-// Clamps value between min & max.
-template <typename Scalar>
-Scalar Clamp(Scalar value, Scalar min, Scalar max);
-
-// Limits angle between -PI & PI using modulus arithmetic
-template <typename Scalar>
-Scalar LimitPi(Scalar theta);
-
-// Limits angle between zero & 2 PI using modulus arithmetic
-template <typename Scalar>
-Scalar Mod2Pi(Scalar theta);
-
-// Fuzzy comparison between two Scalar values.
-template <typename Scalar>
-bool FuzzyEqual(Scalar lhs, Scalar rhs, Scalar epsilon = 0.0001);
-
-template <typename Scalar>
-Scalar Lerp(Scalar a, Scalar b, Scalar t);
-
-// returns a random integer between min and max.
-// Note: closed interval. i.e. the values of min & max can be returned.
-int RandomInt(int min, int max);
-
-// returns a random scalar between min and max
-// Note: closed interval. i.e. the values of min & max can be returned.
-template <typename Scalar>
-Scalar RandomScalar(Scalar min, Scalar max);
+int RandomInt(int min, int max);  // returns a random integer between min and max, closed interval
 
 //////////////////////////////////////////////////////
 
-// forward declare
-template <typename Scalar> struct Complex;
+typedef struct Vector2 {
+  Scalar x;
+  Scalar y;
+} Vector2;
 
-template <typename Scalar>
-struct Vector2
-{
-    // Generates a random vector on the unit circle.
-    static Vector2 RandomUnitVector();
+typedef struct Complex {
+  Scalar r;
+  Scalar i;
+} Complex;
 
-    // Uninitialized by default.
-    Vector2() {}
+Vector2 Vector2FromComplex(Complex c);
+Vector2 Vector2Unit(Vector2 v);  // returns normalized v
+Scalar Vector2Len(Vector2 v);  // returns length of v
+Vector2 Vector2MinLen(Vector2 v, Scalar len);  // Returns a vector with the same direction, but with a Len() <= len.
+Vector2 Vector2RandomUnit();  // Generates a random vector on the unit circle.
+Scalar Vector2Dot(Vector2 a, Vector2 b);  // Dot product of two vectors.
+Vector2 Vector2Lerp(Vector2 a, const Vector2 b, Scalar t);  // Linear interpolation between two vectors
+Vector2 Vector2Neg(Vector2 v);  // return -v.
+Vector2 Vector2Sub(Vector2 a, Vector2 b);  // Vector subtraction.
+Vector2 Vector2Add(Vector2 a, Vector2 b);  // Vector addition
+Vector2 Vector2Scale(Vector2 v, Scalar s);  // Multplies all elements of a vector by a scalar.
+Vector2 Vector2Mul(Vector2 a, Vector2 b);  // Vector component-wise multiplication
+Vector2 Vector2Div(Vector2 a, Vector2 b);  // Vector component-wise division
+bool Vector2FuzzyEqual(Vector2 a, Vector2 b, Scalar epsilon);
 
-    // Construct from two Scalars
-    Vector2(Scalar xIn, Scalar yIn);
+Complex ComplexFromVector2(Vector2 v);
+Complex ComplexUnit(Complex c);
+Scalar ComplexLen(Complex c);
+Complex ComplexMinLen(Complex c, Scalar len);  // Returns a vector with the same direction, but with a Len() <= len.
+Complex ComplexRandomUnit();  // Generates a random complex number of unit length
+Scalar ComplexDot(Complex a, Complex b);
+Complex ComplexLerp(Complex a, Complex b, Scalar t);  // Linear interpolation between two vectors
+Complex ComplexNeg(Complex c);
+Complex ComplexAdd(Complex a, Complex b);
+Complex ComplexSub(Complex a, Complex b);
+Complex ComplexScale(Complex c, Scalar s);
+Complex ComplexMul(Complex a, Complex b);
+Complex ComplexDiv(Complex a, Complex b);
+Complex ComplexConj(Complex c);
+Complex ComplexSqrt(Complex c);  // Square root
+Complex ComplexExp(Complex c);  // Exponent e ^ z
+Complex ComplexExpI(Scalar s);  // e ^ (0 + xi)
+Complex ComplexLog(Complex c);  // Natural Logarithm, ln(z)
+bool ComplexFuzzyEqual(Complex a, Complex b, Scalar epsilon);
 
-    // Construct from complex
-    Vector2(const Complex<Scalar>& complexIn);
 
-    // Set from two Scalars
-    void Set(Scalar xIn, Scalar yIn);
-
-    // Set from complex
-    void Set(const Complex<Scalar>& complexIn);
-
-    // Sets all elements to zero.
-    void SetZero();
-
-    // const array accessor
-    Scalar operator[](int i) const;
-
-    // array accessor
-    Scalar& operator[](int i);
-
-    // Returns a vector with same direction but unit length.
-    Vector2 Unit() const;
-
-    // Returns vector length.
-    Scalar Len() const;
-
-    // Returns length squared.
-    Scalar LenSq() const;
-
-    // Returns a vector with the same direction, but with a Len() <= len.
-    Vector2 MinLen(Scalar len) const;
-
-    Scalar x;
-    Scalar y;
-};
-
-typedef Vector2<float> Vector2f;
-typedef Vector2<double> Vector2d;
-
-// Dot product of two vectors.
-template <typename Scalar>
-Scalar Dot(const Vector2<Scalar>& a, const Vector2<Scalar>& b);
-
-// Linear interpolation between two vectors
-template <typename Scalar>
-Vector2<Scalar> Lerp(const Vector2<Scalar>& a, const Vector2<Scalar>& b, Scalar t);
-
-// Unary minus
-template <typename Scalar>
-Vector2<Scalar> operator-(const Vector2<Scalar>& a);
-
-// Vector subtraction.
-template <typename Scalar>
-Vector2<Scalar> operator-(const Vector2<Scalar>& a, const Vector2<Scalar>& b);
-
-// Vector addition.
-template <typename Scalar>
-Vector2<Scalar> operator+(const Vector2<Scalar>& a, const Vector2<Scalar>& b);
-
-// Vector decrement.
-template <typename Scalar>
-Vector2<Scalar>& operator-=(Vector2<Scalar>& a, const Vector2<Scalar>& b);
-
-// Vector increment.
-template <typename Scalar>
-Vector2<Scalar>& operator+=(Vector2<Scalar>& a, const Vector2<Scalar>& b);
-
-// Multplies all elements of a vector by a scalar.
-template <typename Scalar>
-Vector2<Scalar> operator*(const Vector2<Scalar>& v, Scalar scalar);
-
-// Multplies all elements of a vector by a scalar.
-template <typename Scalar>
-Vector2<Scalar> operator*(Scalar factor, const Vector2<Scalar>& v);
-
-// Vector multiplication
-template <typename Scalar>
-Vector2<Scalar> operator*(const Vector2<Scalar>& a, const Vector2<Scalar>& b);
-
-// Divides all elements of a vector by a scalar.
-template <typename Scalar>
-Vector2<Scalar> operator/(const Vector2<Scalar>& v, Scalar denominator);
-
-// Multiplies a scalar to the reciprical of all elements in a vector.
-template <typename Scalar>
-Vector2<Scalar> operator/(Scalar numerator, const Vector2<Scalar>& v);
-
-// Vector division.
-template <typename Scalar>
-Vector2<Scalar> operator/(const Vector2<Scalar>& a, const Vector2<Scalar>& b);
-
-// Fuzzy comparison between two Vector2 values.
-template <typename Scalar>
-bool FuzzyEqual(const Vector2<Scalar>& rhs, const Vector2<Scalar>& lhs, Scalar epsilon = 0.0001);
-
+#if 0
 //////////////////////////////////////////////////////
 
 template <typename Scalar>
@@ -367,7 +270,7 @@ Vector4<Scalar> operator/(const Vector4<Scalar>& a, const Vector4<Scalar>& b);
 
 // Fuzzy comparison between two Vector4 values.
 template <typename Scalar>
-bool FuzzyEqual(const Vector4<Scalar>& rhs, const Vector4<Scalar>& lhs, Scalar epsilon = 0.0001);
+bool FuzzyEqual(const Vector4<Scalar>& rhs, const Vector4<Scalar>& lhs, Scalar epsilon = 0.0001f);
 
 //////////////////////////////////////////////////////
 
@@ -694,11 +597,244 @@ Complex<Scalar> Log(const Complex<Scalar>& z);
 template <typename Scalar>
 bool FuzzyEqual(const Complex<Scalar>& rhs, const Complex<Scalar>& lhs, Scalar epsilon = 0.0001);
 
-// inlines
-#include "abaciinlines.cpp"
+#endif  // #if 0
 
-#ifdef USE_ABACI_NAMESPACE
-} // namespace
-#endif
+#ifdef ABACI_IMPLEMENTATION
 
-#endif
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define ABACI_PI 3.14159265358979323846f
+
+Scalar DegToRad(Scalar deg) {
+  return deg * (ABACI_PI / 180.0f);
+}
+
+Scalar RadToDeg(Scalar rad) {
+  return rad * (180.0f / M_PI);
+}
+
+Scalar Clamp(Scalar value, Scalar min, Scalar max) {
+  Scalar result = value;
+  if (value > max)
+    result = max;
+  else if (value < min)
+    result = min;
+  return result;
+}
+
+Scalar LimitPi(Scalar theta) {
+  return Mod2Pi(theta + ABACI_PI) - ABACI_PI;
+}
+
+Scalar Mod2Pi(Scalar theta) {
+  return theta - 2.0f * ABACI_PI * floor(theta / (2.0f * ABACI_PI));
+}
+
+bool FuzzyEqual(Scalar lhs, Scalar rhs, Scalar epsilon) {
+  return fabs(lhs - rhs) <= epsilon;
+}
+
+Scalar Lerp(Scalar a, Scalar b, Scalar t) {
+  return a + (b - a) * t;
+}
+
+int RandomInt(int min, int max) {
+  return min + (rand() % (max - min + 1));
+}
+
+Scalar RandomScalar(Scalar min, Scalar max) {
+  Scalar t = (Scalar)((rand() % 16127) / 16126.0f);
+  return Lerp(min, max, t);
+}
+
+Vector2 Vector2FromComplex(Complex c) {
+  Vector2 v;
+  memcpy(&v, &c, sizeof(Vector2));
+}
+
+// returns normalized v
+Vector2 Vector2Unit(Vector2 v) {
+  return Vector2Scale(v, 1.0f / Vector2Len(v));
+}
+
+// returns length of v
+Scalar Vector2Len(Vector2 v) {
+  return sqrtf(Vector2Dot(v, v));
+}
+
+// Returns a vector with the same direction, but with a Len() <= len.
+Vector2 Vector2MinLen(Vector2 v, Scalar len) {
+  Scalar l = Vector2Len(v);
+  if (l > len) {
+    return Vector2Scale(v, len / l);
+  } else {
+    return v;
+  }
+}
+
+// Generates a random vector on the unit circle.
+Vector2 Vector2RandomUnit() {
+  Scalar theta = RandomScalar(0.0f, (Scalar)(2.0f * ABACI_PI));
+  return (Vector2){cosf(theta), sinf(theta)};
+}
+
+// Dot product of two vectors.
+Scalar Vector2Dot(Vector2 a, Vector2 b) {
+  return a.x * b.x + a.y * b.y;
+}
+
+// Linear interpolation between two vectors
+Vector2 Vector2Lerp(Vector2 a, const Vector2 b, Scalar t) {
+  return Vector2Add(a, Vector2Scale(Vector2Sub(b, a), t));
+}
+
+// return -v.
+Vector2 Vector2Neg(Vector2 v) {
+  return (Vector2){-v.x, -v.y};
+}
+
+// Vector subtraction.
+Vector2 Vector2Sub(Vector2 a, Vector2 b) {
+  return (Vector2){a.x - b.x, a.y - b.y};
+}
+
+// Vector addition
+Vector2 Vector2Add(Vector2 a, Vector2 b) {
+  return (Vector2){a.x + b.x, a.y + b.y};
+}
+
+// Multplies all elements of a vector by a scalar.
+Vector2 Vector2Scale(Vector2 v, Scalar s) {
+  return (Vector2){v.x * s, v.y * s};
+}
+
+// Vector component-wise multiplication
+Vector2 Vector2Mul(Vector2 a, Vector2 b) {
+  return (Vector2){a.x * b.x, a.y * b.y};
+}
+
+// Vector component-wise division
+Vector2 Vector2Div(Vector2 a, Vector2 b) {
+  return (Vector2){a.x / b.x, a.y / b.y};
+}
+
+bool Vector2FuzzyEqual(Vector2 a, Vector2 b, Scalar epsilon) {
+  return FuzzyEqual(a.x, b.x, epsilon) && FuzzyEqual(a.y, b.y, epsilon);
+}
+
+Complex ComplexFromVector2(Vector2 v) {
+  Complex c;
+  memcpy(&c, &v, sizeof(Complex));
+}
+
+Complex ComplexUnit(Complex c) {
+  return ComplexScale(c, 1.0f / ComplexLen(c));
+}
+
+Scalar ComplexLen(Complex c) {
+  return sqrtf(ComplexDot(c, c));
+}
+
+// Returns a vector with the same direction, but with a Len() <= len.
+Complex ComplexMinLen(Complex c, Scalar len) {
+  Scalar l = ComplexLen(c);
+  if (l > len) {
+    return ComplexScale(c, len / l);
+  } else {
+    return c;
+  }
+}
+
+// Generates a random complex number of unit length
+Complex ComplexRandomUnit() {
+  Scalar theta = RandomScalar(0.0f, (Scalar)(2.0f * ABACI_PI));
+  return (Complex){cosf(theta), sinf(theta)};
+}
+
+Scalar ComplexDot(Complex a, Complex b) {
+  return a.r * b.r + a.i * b.i;
+}
+
+// Linear interpolation between two vectors
+Complex ComplexLerp(Complex a, const Complex b, Scalar t) {
+  return ComplexAdd(a, ComplexScale(ComplexSub(b, a), t));
+}
+
+Complex ComplexNeg(Complex c) {
+  return (Complex){-c.r, -c.i};
+}
+
+Complex ComplexAdd(Complex a, Complex b) {
+  return (Complex){a.r + b.r, a.i + b.i};
+}
+
+Complex ComplexSub(Complex a, Complex b) {
+  return (Complex){a.r - b.r, a.i - b.i};
+}
+
+Complex ComplexScale(Complex c, Scalar s) {
+  return (Complex){c.r * s, c.i * s};
+}
+
+Complex ComplexMul(Complex a, Complex b) {
+  Scalar aa = a.r;
+  Scalar bb = a.i;
+  Scalar cc = b.r;
+  Scalar dd = b.i;
+  Scalar a_c = aa * cc;
+  Scalar b_d = bb * dd;
+  return (Complex){a_c - b_d, (aa + bb) * (cc + dd) - a_c - b_d};
+}
+
+Complex ComplexDiv(Complex a, Complex b) {
+  Scalar aa = a.r;
+  Scalar bb = a.i;
+  Scalar cc = b.r;
+  Scalar dd = b.i;
+  Scalar denom = cc * cc + dd * dd;
+  return (Complex){(aa * cc + bb * dd) / denom, (bb * cc - aa * dd) / denom};
+}
+
+Complex ComplexConj(Complex c) {
+  return (Complex){c.r, -c.i};
+}
+
+// Square root
+Complex ComplexSqrt(Complex c) {
+  Scalar x = c.r;
+  Scalar y = c.i;
+
+  if (x == 0.0f) {
+    Scalar t = sqrtf(fabs(y) / 2);
+    return (Complex){t, y < 0.0f ? -t : t};
+  } else {
+    Scalar t = sqrtf(2.0f * (ComplexLen(c) + fabs(x)));
+    Scalar u = t / 2;
+    return x > 0.0f ? (Complex){u, y / t} : (Complex){fabs(y) / t, y < 0.0f ? -u : u};
+  }
+}
+
+// Exponent e ^ z
+Complex ComplexExp(Complex c) {
+  Scalar e = expf(c.r);
+  return (Complex){e * cosf(c.i), e * sinf(c.i)};
+}
+
+// e ^ (0 + xi)
+Complex ComplexExpI(Scalar s) {
+  return (Complex){cosf(s), sinf(s)};
+}
+
+// Natural Logarithm, ln(z)
+Complex ComplexLog(Complex c) {
+  return (Complex){log(ComplexLen(c)), atan2f(c.i, c.r)};
+}
+
+bool ComplexFuzzyEqual(Complex a, Complex b, Scalar epsilon) {
+  return (FuzzyEqual(a.r, b.r, epsilon) &&
+          FuzzyEqual(a.i, b.i, epsilon));
+}
+
+#endif  // ABACI_IMPLMENTATION
